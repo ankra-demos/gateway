@@ -46,7 +46,7 @@ spec:
           imagePullPolicy: IfNotPresent
           args:
             - serve
-            - --secure-port=8443
+            - --secure-port=8080
             - --cert-dir=/tmp/apiserver-certs
             - --authentication-tolerate-lookup-failure=true
             - --authorization-always-allow-paths=/healthz,/readyz,/livez
@@ -62,7 +62,7 @@ spec:
                 - ALL
           ports:
             - name: http
-              containerPort: 8443
+              containerPort: 8080
               protocol: TCP
           env:
             - name: ANKRA_RELEASE
@@ -72,20 +72,20 @@ spec:
               mountPath: /tmp
           startupProbe:
             tcpSocket:
-              port: http
+              port: 8080
             failureThreshold: 30
             periodSeconds: 2
             timeoutSeconds: 3
           livenessProbe:
             tcpSocket:
-              port: http
+              port: 8080
             failureThreshold: 5
             periodSeconds: 10
             timeoutSeconds: 3
           readinessProbe:
             httpGet:
               path: /readyz
-              port: http
+              port: 8080
               scheme: HTTPS
             periodSeconds: 5
             timeoutSeconds: 3
