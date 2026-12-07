@@ -1,0 +1,50 @@
+# The image is the Datum aggregated API server template. It delegates
+# authentication and authorization to the cluster API server: it reads the
+# extension-apiserver-authentication ConfigMap in kube-system, creates
+# TokenReviews and SubjectAccessReviews, and watches the API Priority and
+# Fairness objects. A ClusterRoleBinding covers the kube-system ConfigMap read
+# too, so no RoleBinding has to live outside the application namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: gateway-apiserver
+  labels:
+    app.kubernetes.io/name: gateway
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["extension-apiserver-authentication"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["flowcontrol.apiserver.k8s.io"]
+    resources: ["flowschemas", "prioritylevelconfigurations"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gateway-apiserver
+  labels:
+    app.kubernetes.io/name: gateway
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: gateway-apiserver
+subjects:
+  - kind: ServiceAccount
+    name: gateway
+    namespace: datum
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: gateway-apiserver-auth-delegator
+  labels:
+    app.kubernetes.io/name: gateway
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
+subjects:
+  - kind: ServiceAccount
+    name: gateway
+    namespace: datum

@@ -4,7 +4,7 @@ metadata:
   name: gateway
   labels:
     app.kubernetes.io/name: gateway
-automountServiceAccountToken: false
+automountServiceAccountToken: true
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -31,7 +31,7 @@ spec:
         app.kubernetes.io/name: gateway
     spec:
       serviceAccountName: gateway
-      automountServiceAccountToken: false
+      automountServiceAccountToken: true
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -44,6 +44,14 @@ spec:
         - name: gateway
           image: registry.ankra.cloud/org-ebd4ef7e-c8d3-408e-b539-7a6443df77a0/gateway:${{ ankra.image_tag }}
           imagePullPolicy: IfNotPresent
+          args:
+            - serve
+            - --secure-port=8443
+            - --cert-dir=/tmp/apiserver-certs
+            - --authentication-tolerate-lookup-failure=true
+            - --authorization-always-allow-paths=/healthz,/readyz,/livez
+            - --logging-format=json
+            - --v=2
           securityContext:
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
@@ -75,8 +83,10 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 3
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /readyz
               port: http
+              scheme: HTTPS
             periodSeconds: 5
             timeoutSeconds: 3
           resources:
