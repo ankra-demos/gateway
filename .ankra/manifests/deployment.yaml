@@ -72,20 +72,20 @@ spec:
               mountPath: /tmp
           startupProbe:
             tcpSocket:
-              port: 8080
+              port: http
             failureThreshold: 30
             periodSeconds: 2
             timeoutSeconds: 3
           livenessProbe:
             tcpSocket:
-              port: 8080
+              port: http
             failureThreshold: 5
             periodSeconds: 10
             timeoutSeconds: 3
           readinessProbe:
             httpGet:
               path: /readyz
-              port: 8080
+              port: http
               scheme: HTTPS
             periodSeconds: 5
             timeoutSeconds: 3
